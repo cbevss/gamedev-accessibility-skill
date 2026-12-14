@@ -1,0 +1,47 @@
+[
+  {
+    "name": "install test dependencies",
+    "cmd": [
+      "npm",
+      "ci",
+      "--ignore-scripts"
+    ],
+    "requires": [
+      "npm"
+    ]
+  },
+  {
+    "name": "type-check core, web example and audit script",
+    "cmd": [
+      "node",
+      "node_modules/typescript/bin/tsc",
+      "-p",
+      "tests/tsconfig.json"
+    ],
+    "requires": [
+      "node"
+    ]
+  },
+  {
+    "name": "core and audit behaviour tests",
+    "cmd": [
+      "node",
+      "--test",
+      "tests/core.test.ts",
+      "tests/audit.test.ts"
+    ],
+    "requires": [
+      "node"
+    ]
+  },
+  {
+    "name": "godot accessibility settings syntax",
+    "cmd": [
+      "gdparse",
+      "examples/godot/accessibility_settings.gd"
+    ],
+    "requires": [
+      "gdparse"
+    ]
+  }
+]

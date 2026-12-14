@@ -1,0 +1,10 @@
+{
+  "name": "gamedev-accessibility-skill-tests",
+  "private": true,
+  "description": "Test dependencies only; the skill itself has no runtime dependencies.",
+  "type": "module",
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}

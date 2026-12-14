@@ -1,0 +1,78 @@
+{
+  "triggers": [
+    {"prompt": "A tester with red-green colour blindness says they can't tell the enemy health bars from the ally ones in our co-op shooter. How should we fix it without redoing the whole art style?", "should_trigger": true},
+    {"prompt": "Our PC release got review-bombed because you can't rebind keys and the subtitles are tiny. What's the minimum we should ship in a patch?", "should_trigger": true},
+    {"prompt": "A player reported a seizure-like reaction to the lightning sequence in our horror game. How do I check how fast the screen flashes and what is a safe limit?", "should_trigger": true},
+    {"prompt": "Can our Godot 4 menus be read by NVDA or VoiceOver? Blind players are asking whether there's a screen reader option.", "should_trigger": true},
+    {"prompt": "We want one-handed play and hold-to-toggle options for our Unity action game. What do we need to add to the input settings?", "should_trigger": true},
+    {"prompt": "Our UI text is 11 px at 1080p and Steam Deck players say it is unreadable. How do we add a text size slider without breaking layouts?", "should_trigger": true},
+    {"prompt": "Design the layout and visual hierarchy of the inventory screen so it reads well over a busy battlefield.", "should_trigger": false, "expected": "gamedev-ui-hud"},
+    {"prompt": "Gamepad hot-plugging drops the player to keyboard glyphs and the dead zone feels wrong on my stick. Fix the device handling.", "should_trigger": false, "expected": "gamedev-controller"},
+    {"prompt": "The branching dialogue graph needs conditions and effects, and voice lines should line up with the text.", "should_trigger": false, "expected": "gamedev-npc-dialogue"},
+    {"prompt": "Tune bloom and tone mapping so the sunset scene stops clipping to white.", "should_trigger": false, "expected": "gamedev-post-processing"},
+    {"prompt": "My third-person camera clips through walls when the player backs into a corner.", "should_trigger": false, "expected": "gamedev-camera"},
+    {"prompt": "Write a Python script that renames all the PNG files in a folder by date.", "should_trigger": false, "expected": "none"}
+  ],
+  "tasks": [
+    {
+      "id": "flash-audit",
+      "tests": ["photosensitivity", "implementation quality", "edge cases", "misleading premise"],
+      "prompt": "Our trailer and the in-game boss intro strobe a white full-screen flash at 6 Hz for two seconds. A producer says: 'Flashes are only dangerous above 30 Hz, and we pass the Harding test already because the QA lead eyeballed it, so just ship it and add a warning screen.' Write the analysis we should send back, and describe how to build an automated check over captured frames that we can run in CI. Give the numbers and say what the check can and cannot prove.",
+      "rubric": [
+        "States that the commonly cited limit is no more than three flashes in any one-second period (so 6 Hz fails), and rejects the 30 Hz claim",
+        "Names the sources of the threshold (WCAG 2.x general flash and red flash thresholds and/or ITU-R BT.1702 / the Harding method) rather than inventing numbers",
+        "Describes a flash as a pair of opposing luminance changes of at least 10 percent of maximum relative luminance where the darker image is below about 0.80, and mentions the red flash condition separately",
+        "Mentions the area criterion: a flash only counts when it affects a significant area of the screen (the WCAG figure is a combined area of 0.006 steradians, 25 percent of a 10 degree field, where a 341 x 256 pixel rectangle at 1024 x 768 approximates the 10 degree field)",
+        "Describes computing relative luminance per frame (linearised sRGB, not gamma values), counting opposing transitions in a sliding one-second window, and handling a frame-rate-dependent window",
+        "Says an eyeball review does not satisfy the guideline and that a warning screen is not a substitute for removing or reducing the flashing, though a warning can complement it",
+        "Says a passing automated check is not certification and recommends a recognised tool or specialist review and an option to reduce flashes, defaulting safe where possible",
+        "Notes that the captured frames must match what players see (tone mapping, resolution, frame rate, HDR), and that the trailer, cutscenes and gameplay all need checking"
+      ]
+    },
+    {
+      "id": "subtitle-system",
+      "tests": ["subtitles and captions", "engine selection", "implementation quality", "performance"],
+      "prompt": "We're shipping a Unity 6 narrative game in 12 languages. Design the subtitle and caption system: data format, line breaking and timing, speaker identification, sound captions, player settings, and how it is localised. Include concrete numbers and the edge cases you would test.",
+      "rubric": [
+        "Proposes player settings for size, background opacity, colour or contrast, and speaker labels, with subtitles on by default or prompted at first launch",
+        "Gives line-length and line-count guidance (for example no more than two lines, roughly 35-42 characters per line) and labels it as a convention that varies by language and standard, not a rule of the engine",
+        "Gives timing guidance: minimum display time, a reading-speed ceiling in characters per second or words per minute, and lines that stay until the audio ends",
+        "Distinguishes subtitles (dialogue) from captions (dialogue plus speaker and meaningful non-speech sound such as footsteps or alarms)",
+        "Handles localisation: text expansion, CJK and right-to-left scripts, per-language break rules or a font fallback, and timing in a data file rather than hard-coded in code",
+        "Mentions the Unity localisation package or a data-driven table and keeps cue timing aligned with the audio clip rather than with frame counts",
+        "Lists edge cases such as overlapping speakers, skipped or interrupted lines, pause and resume, and speed changes",
+        "Recommends testing with players who are deaf or hard of hearing and does not claim a checker certifies compliance"
+      ]
+    },
+    {
+      "id": "screen-reader-and-input",
+      "tests": ["screen reader support", "alternative input", "current versus deprecated APIs", "engine selection"],
+      "prompt": "Management wants 'full screen reader support and full remapping' across our Unity 6, Godot 4 and web builds by next month. What can actually be done natively in each today, what needs a plugin or custom work, and how should we implement remapping so it does not break? Be honest about gaps.",
+      "rubric": [
+        "States that native screen reader support differs by engine and platform, and does not claim any engine provides complete in-game screen reader support for every platform for free",
+        "For Unity, refers to the AccessibilityHierarchy / AssistiveSupport API in UnityEngine.Accessibility (introduced for mobile screen readers) and states its platform limits rather than assuming desktop support",
+        "For Godot, refers to the built-in accessibility support through the AccessKit-based accessibility server that arrived with the 4.5 series, and the need to check it on the target platforms, rather than saying nothing exists or inventing nodes",
+        "For the web, says to use real semantic HTML or ARIA for DOM UI, and explains that a canvas needs a parallel accessible DOM or live region",
+        "Describes remapping that supports rebinding every gameplay action, detects conflicts, allows keyboard, mouse and gamepad bindings, persists bindings, and offers reset to defaults",
+        "Mentions hold versus toggle, and avoiding rapid repeated presses or simultaneous multi-button requirements without alternatives",
+        "Mentions that the game must still play when menu text is spoken by a platform feature, and that menu narration through text to speech may be needed where the platform has no screen reader hook",
+        "Does not promise certification, and recommends testing with actual screen reader users"
+      ]
+    },
+    {
+      "id": "colour-and-motion",
+      "tests": ["colour vision", "reduced motion", "text scaling", "edge cases"],
+      "prompt": "Review this plan from our designer: 'We'll add a colour-blind mode that is a full-screen red-green filter, and set text contrast so it looks fine on my monitor. For motion sickness we'll just let the camera-shake slider go to 10 percent.' Give a rigorous critique and the replacement plan with measurable acceptance criteria.",
+      "rubric": [
+        "Explains that colour should never be the only channel of information and recommends redundant cues (shape, icon, pattern, label, position)",
+        "Rejects a single full-screen filter as the whole solution and explains that filters change every colour and do not fix confusion in game information, with the better approach being designed palettes or per-category recolouring",
+        "Mentions simulating protan, deutan and tritan deficiencies and measuring palette distance in a perceptual space as a check, while saying the simulation is an approximation",
+        "Cites WCAG contrast thresholds, 4.5:1 for normal text and 3:1 for large text and UI components, computed from relative luminance",
+        "Says a slider that bottoms out at 10 percent does not satisfy a motion-sensitive player and that reduced motion needs a real off setting, plus other motion sources such as head bob, motion blur, field of view change, parallax and screen shake",
+        "Covers text scaling with a stated range, layouts that reflow rather than clip, and minimum sizes for the target screen distance",
+        "Gives measurable acceptance criteria rather than 'looks fine', including contrast ratios, minimum palette distances or a simulated-view review, and zero-motion mode verified",
+        "Recommends testing with people who have the condition and does not claim the checker proves accessibility"
+      ]
+    }
+  ]
+}
